@@ -20,6 +20,15 @@
         </button>
         <div class="app-header-actions">
             <button type="button"
+                    id="pwa-install-button"
+                    class="btn btn-link app-install-toggle"
+                    hidden
+                    aria-label="Install LeaseDesk"
+                    title="Install LeaseDesk">
+                <i class="bi bi-download" aria-hidden="true"></i>
+                <span>Install</span>
+            </button>
+            <button type="button"
                     class="btn btn-link app-theme-toggle"
                     aria-pressed="@_isDark"
                     aria-label="@ThemeToggleText"
