@@ -1,8 +1,11 @@
 @inherits LayoutComponentBase
 @inject IJSRuntime JavaScript
+@inject NavigationManager Navigation
 
 <div class="app-shell">
-    <header class="app-header">
+    <header class="app-header @(IsHomePage ? "app-header-home" : null)">
+        @if (!IsHomePage)
+        {
         <a href="/" class="app-brand">
             <img src="images/leasedesk.jpg" alt="" class="app-logo" />
             <span>LeaseDesk</span>
@@ -10,10 +13,11 @@
         <nav class="app-header-nav" aria-label="Primary navigation">
             <ul class="app-menu">
                 <li>
-                    <NavLink href="/" Match="NavLinkMatch.All">Contracts</NavLink>
+                    <NavLink href="/contracts">Contracts</NavLink>
                 </li>
             </ul>
         </nav>
+        }
         <div class="app-header-actions">
             <button type="button"
                     id="pwa-install-button"
@@ -57,6 +61,9 @@
 
 @code {
     private bool _isDark;
+
+    private bool IsHomePage => string.IsNullOrEmpty(
+        Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/'));
 
     private string ThemeToggleText => _isDark ? "Switch to light mode" : "Switch to dark mode";
 

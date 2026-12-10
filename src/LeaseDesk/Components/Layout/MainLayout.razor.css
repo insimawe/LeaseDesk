@@ -1,0 +1,9 @@
+.app-header-home {
+    background: var(--app-bg);
+    border-bottom: none;
+    box-shadow: none;
+}
+
+.app-header-home .app-install-toggle {
+    display: none !important;
+}

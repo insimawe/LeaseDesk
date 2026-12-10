@@ -17,9 +17,13 @@
                 <small class="text-muted">@(Contract.IsCustomDocument ? "Custom" : "Horizon lease")</small>
             }
         </h1>
-        <p class="text-muted mb-0">@HeaderText</p>
+        <p class="text-muted mb-0 @(Editing ? "header-long" : null)">@HeaderText</p>
+        @if (Editing)
+        {
+            <p class="text-muted mb-0 header-short">Fill in the details. The lease updates as you type.</p>
+        }
     </div>
-    <div class="page-actions">
+    <div class="page-actions @(Editing ? "page-actions-desktop" : null)">
         @if (Editing)
         {
             <button type="submit"
@@ -29,7 +33,7 @@
                 Save
             </button>
         }
-        <a class="btn btn-outline-secondary" href="/">Back to contracts</a>
+        <a class="btn btn-outline-secondary" href="/contracts">Back to contracts</a>
     </div>
 </section>
 
@@ -42,7 +46,7 @@
 {
     <div class="alert alert-warning" role="alert">
         That contract does not exist.
-        <a href="/">Return to the list.</a>
+        <a href="/contracts">Return to the list.</a>
     </div>
 }
 else if (ChoosingTemplate)
@@ -66,18 +70,35 @@ else if (ChoosingTemplate)
 }
 else if (Contract is not null)
 {
+    <div class="editor-screen">
+        @if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <div class="alert alert-danger" role="alert">@_error</div>
+        }
+        else if (!string.IsNullOrWhiteSpace(_saved))
+        {
+            <div class="alert alert-success" role="status">@_saved</div>
+        }
+
+        <div class="studio-switch" role="tablist" aria-label="Contract view">
+            <button type="button" role="tab" aria-selected="@Flag(_pane == "details")" class="@(_pane == "details" ? "is-active" : null)" @onclick="ShowDetails">Details</button>
+            <button type="button" role="tab" aria-selected="@Flag(_pane == "page")" class="@(_pane == "page" ? "is-active" : null)" @onclick="ShowLeasePage">Lease page</button>
+        </div>
+
+        <div class="studio" data-pane="@_pane">
+            <div class="studio-document">
         <div class="page-tools" aria-label="Page formatting">
             <button type="button" class="tool-btn" data-command="undo" title="Undo" aria-label="Undo"><i class="bi bi-arrow-counterclockwise"></i></button>
             <button type="button" class="tool-btn" data-command="redo" title="Redo" aria-label="Redo"><i class="bi bi-arrow-clockwise"></i></button>
-            <span class="tool-gap"></span>
-            <select data-command="formatBlock" aria-label="Style">
+            <span class="tool-gap tool-desktop"></span>
+            <select class="tool-desktop" data-command="formatBlock" aria-label="Style">
                 <option value="" disabled selected>Style</option>
                 <option value="p">Normal</option>
                 <option value="h1">Heading 1</option>
                 <option value="h2">Heading 2</option>
                 <option value="h3">Heading 3</option>
             </select>
-            <select data-command="fontName" aria-label="Font">
+            <select class="tool-desktop" data-command="fontName" aria-label="Font">
                 <option value="" disabled selected>Font</option>
                 <option>Times New Roman</option>
                 <option>Georgia</option>
@@ -88,7 +109,7 @@ else if (Contract is not null)
                 <option>Tahoma</option>
                 <option>Courier New</option>
             </select>
-            <select data-command="fontSize" aria-label="Font size">
+            <select class="tool-desktop" data-command="fontSize" aria-label="Font size">
                 <option value="" disabled selected>Size</option>
                 <option value="10pt">10</option>
                 <option value="11pt">11</option>
@@ -102,51 +123,50 @@ else if (Contract is not null)
                 <option value="32pt">32</option>
             </select>
             <button type="button" class="tool-btn" data-command="bold" title="Bold" aria-label="Bold"><i class="bi bi-type-bold"></i></button>
-            <button type="button" class="tool-btn" data-command="italic" title="Italic" aria-label="Italic"><i class="bi bi-type-italic"></i></button>
-            <button type="button" class="tool-btn" data-command="underline" title="Underline" aria-label="Underline"><i class="bi bi-type-underline"></i></button>
-            <input type="color" data-command="foreColor" value="#1a2744" title="Font color" aria-label="Font color" />
-            <button type="button" class="tool-btn" data-command="removeFormat" title="Clear formatting" aria-label="Clear formatting"><i class="bi bi-eraser"></i></button>
-            <span class="tool-gap"></span>
-            <button type="button" class="tool-btn" data-command="justifyLeft" title="Align left" aria-label="Align left"><i class="bi bi-text-left"></i></button>
-            <button type="button" class="tool-btn" data-command="justifyCenter" title="Align center" aria-label="Align center"><i class="bi bi-text-center"></i></button>
-            <button type="button" class="tool-btn" data-command="justifyRight" title="Align right" aria-label="Align right"><i class="bi bi-text-right"></i></button>
-            <button type="button" class="tool-btn" data-command="justifyFull" title="Justify" aria-label="Justify"><i class="bi bi-justify"></i></button>
-            <button type="button" class="tool-btn" data-command="insertUnorderedList" title="Bullets" aria-label="Bullets"><i class="bi bi-list-ul"></i></button>
-            <button type="button" class="tool-btn" data-command="insertOrderedList" title="Numbering" aria-label="Numbering"><i class="bi bi-list-ol"></i></button>
-            <button type="button" class="tool-btn" data-command="pageBreak" title="Page break" aria-label="Page break"><i class="bi bi-file-break"></i></button>
-            <select data-command="lineHeight" aria-label="Line spacing">
+            <button type="button" class="format-toggle" @onclick="ToggleFormat" aria-expanded="@Flag(_formatOpen)">Format</button>
+            <button type="button" class="tool-btn tool-desktop" data-command="italic" title="Italic" aria-label="Italic"><i class="bi bi-type-italic"></i></button>
+            <button type="button" class="tool-btn tool-desktop" data-command="underline" title="Underline" aria-label="Underline"><i class="bi bi-type-underline"></i></button>
+            <input class="tool-desktop" type="color" data-command="foreColor" value="#1a2744" title="Font color" aria-label="Font color" />
+            <button type="button" class="tool-btn tool-desktop" data-command="removeFormat" title="Clear formatting" aria-label="Clear formatting"><i class="bi bi-eraser"></i></button>
+            <span class="tool-gap tool-desktop"></span>
+            <button type="button" class="tool-btn tool-desktop" data-command="justifyLeft" title="Align left" aria-label="Align left"><i class="bi bi-text-left"></i></button>
+            <button type="button" class="tool-btn tool-desktop" data-command="justifyCenter" title="Align center" aria-label="Align center"><i class="bi bi-text-center"></i></button>
+            <button type="button" class="tool-btn tool-desktop" data-command="justifyRight" title="Align right" aria-label="Align right"><i class="bi bi-text-right"></i></button>
+            <button type="button" class="tool-btn tool-desktop" data-command="justifyFull" title="Justify" aria-label="Justify"><i class="bi bi-justify"></i></button>
+            <button type="button" class="tool-btn tool-desktop" data-command="insertUnorderedList" title="Bullets" aria-label="Bullets"><i class="bi bi-list-ul"></i></button>
+            <button type="button" class="tool-btn tool-desktop" data-command="insertOrderedList" title="Numbering" aria-label="Numbering"><i class="bi bi-list-ol"></i></button>
+            <button type="button" class="tool-btn tool-desktop" data-command="pageBreak" title="Page break" aria-label="Page break"><i class="bi bi-file-break"></i></button>
+            <select class="tool-desktop" data-command="lineHeight" aria-label="Line spacing">
                 <option value="" disabled selected>Spacing</option>
                 <option value="1">1.0</option>
                 <option value="1.15">1.15</option>
                 <option value="1.5">1.5</option>
                 <option value="2">2.0</option>
             </select>
-            <span class="tool-gap"></span>
-            <select data-command="paper" aria-label="Paper size">
+            <span class="tool-gap tool-desktop"></span>
+            <select class="tool-desktop" data-command="paper" aria-label="Paper size">
                 <option value="" disabled selected>Paper</option>
                 <option value="letter">Letter</option>
                 <option value="a4">A4</option>
             </select>
-            <select data-command="margins" aria-label="Page margins">
+            <select class="tool-desktop" data-command="margins" aria-label="Page margins">
                 <option value="" disabled selected>Margins</option>
                 <option value="narrow">Narrow</option>
                 <option value="normal">Normal</option>
                 <option value="wide">Wide</option>
             </select>
-            <button type="button" class="btn btn-sm btn-outline-secondary tool-rebuild" @onclick="RebuildPageAsync">Rebuild from fields</button>
-            <p class="tool-note">Form changes update matching values on the page. The page itself stays freely editable. Rebuild from fields only if the form should rewrite the whole lease.</p>
+            <button type="button" class="btn btn-sm btn-outline-secondary tool-rebuild tool-desktop" @onclick="RebuildPageAsync">Rebuild from fields</button>
+            <p class="tool-note tool-desktop">Form changes update matching values on the page. The page itself stays freely editable. Rebuild from fields only if the form should rewrite the whole lease.</p>
         </div>
-    <div class="studio">
+        <div class="page-zoom" aria-label="Page size">
+            <button type="button" @onclick='() => ZoomAsync("smaller")'>Smaller</button>
+            <button type="button" aria-pressed="@Flag(_zoomMode == "fit")" @onclick='() => ZoomAsync("fit")'>Fit width</button>
+            <button type="button" @onclick='() => ZoomAsync("larger")'>Larger</button>
+            <p class="zoom-note">Swipe sideways to read the page. Fit width shows the whole sheet.</p>
+        </div>
         <ContractPages @ref="_pages" ContractId="@(Id ?? 0)" Revision="_revision" PageHtml="@Contract.PageHtml" DraftDocx="_draftDocx" Ready="OnPagesReadyAsync" />
+            </div>
         <div class="studio-form">
-    @if (!string.IsNullOrWhiteSpace(_error))
-    {
-        <div class="alert alert-danger" role="alert">@_error</div>
-    }
-    else if (!string.IsNullOrWhiteSpace(_saved))
-    {
-        <div class="alert alert-success" role="status">@_saved</div>
-    }
     <div class="studio-toolbar">
         <button type="button" class="btn btn-sm btn-print" @onclick="PrintAsync" disabled="@(_busyMessage is not null)" title="Print contract" aria-label="Print contract">
             <i class="bi bi-printer" aria-hidden="true"></i>
@@ -166,7 +186,14 @@ else if (Contract is not null)
         <DataAnnotationsValidator />
         <ValidationSummary class="text-danger" />
 
-        <section class="card mb-3">
+        <section class="card mb-3 form-section @(_openSection == "parties" ? "is-open" : null)">
+            <button type="button" class="form-section-toggle" aria-expanded="@Flag(_openSection == "parties")" @onclick='() => OpenSection("parties")'>
+                <span class="section-copy">
+                    <span class="section-title">Parties</span>
+                    <span class="section-summary">@PartiesSummary</span>
+                </span>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
             <div class="card-body">
                 <h2 class="h5">Parties</h2>
                 <div class="row g-3">
@@ -198,7 +225,14 @@ else if (Contract is not null)
             </div>
         </section>
 
-        <section class="card mb-3">
+        <section class="card mb-3 form-section @(_openSection == "property" ? "is-open" : null)">
+            <button type="button" class="form-section-toggle" aria-expanded="@Flag(_openSection == "property")" @onclick='() => OpenSection("property")'>
+                <span class="section-copy">
+                    <span class="section-title">Property</span>
+                    <span class="section-summary">@PropertySummary</span>
+                </span>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
             <div class="card-body">
                 <h2 class="h5">Property</h2>
                 <div class="row g-3">
@@ -222,16 +256,27 @@ else if (Contract is not null)
                         <LiveInputText class="form-control" @bind-Value="Contract.UnitType" />
                         <ValidationMessage For="() => Contract.UnitType" />
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12">
                         <label class="form-label">Maximum occupants</label>
-                        <LiveInputNumber class="form-control" @bind-Value="Contract.MaxOccupants" />
+                        <div class="stepper">
+                            <button type="button" class="stepper-btn" aria-label="Fewer occupants" @onclick='() => Nudge(nameof(LeaseContract.MaxOccupants), -1)'>−</button>
+                            <LiveInputNumber class="form-control" @bind-Value="Contract.MaxOccupants" />
+                            <button type="button" class="stepper-btn" aria-label="More occupants" @onclick='() => Nudge(nameof(LeaseContract.MaxOccupants), 1)'>+</button>
+                        </div>
                         <ValidationMessage For="() => Contract.MaxOccupants" />
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="card mb-3">
+        <section class="card mb-3 form-section @(_openSection == "term" ? "is-open" : null)">
+            <button type="button" class="form-section-toggle" aria-expanded="@Flag(_openSection == "term")" @onclick='() => OpenSection("term")'>
+                <span class="section-copy">
+                    <span class="section-title">Term and rent</span>
+                    <span class="section-summary">@TermSummary</span>
+                </span>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
             <div class="card-body">
                 <h2 class="h5">Term and rent</h2>
                 <div class="row g-3">
@@ -239,9 +284,13 @@ else if (Contract is not null)
                         <label class="form-label">Start date</label>
                         <InputDate class="form-control" @bind-Value="Contract.StartDate" />
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-12">
                         <label class="form-label">Term (years)</label>
-                        <LiveInputNumber class="form-control" @bind-Value="Contract.TermYears" />
+                        <div class="stepper">
+                            <button type="button" class="stepper-btn" aria-label="Shorter term" @onclick='() => Nudge(nameof(LeaseContract.TermYears), -1)'>−</button>
+                            <LiveInputNumber class="form-control" @bind-Value="Contract.TermYears" />
+                            <button type="button" class="stepper-btn" aria-label="Longer term" @onclick='() => Nudge(nameof(LeaseContract.TermYears), 1)'>+</button>
+                        </div>
                         <ValidationMessage For="() => Contract.TermYears" />
                     </div>
                     <div class="col-md-4">
@@ -260,38 +309,66 @@ else if (Contract is not null)
                     <div class="col-md-6">
                         <label class="form-label">Monthly rent</label>
                         <LiveInputNumber class="form-control" @bind-Value="Contract.MonthlyRent" />
-                        <div class="form-text">@PesoWords.Format(Contract.MonthlyRent)</div>
+                        <div class="money-words">@PesoWords.Format(Contract.MonthlyRent)</div>
                         <ValidationMessage For="() => Contract.MonthlyRent" />
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12">
                         <label class="form-label">Post-dated checks</label>
-                        <LiveInputNumber class="form-control" @bind-Value="Contract.PostDatedCheckCount" />
+                        <div class="stepper">
+                            <button type="button" class="stepper-btn" aria-label="Fewer checks" @onclick='() => Nudge(nameof(LeaseContract.PostDatedCheckCount), -1)'>−</button>
+                            <LiveInputNumber class="form-control" @bind-Value="Contract.PostDatedCheckCount" />
+                            <button type="button" class="stepper-btn" aria-label="More checks" @onclick='() => Nudge(nameof(LeaseContract.PostDatedCheckCount), 1)'>+</button>
+                        </div>
                         <ValidationMessage For="() => Contract.PostDatedCheckCount" />
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12">
                         <label class="form-label">Advance (months)</label>
-                        <LiveInputNumber class="form-control" @bind-Value="Contract.AdvanceMonths" />
-                        <div class="form-text">@PesoWords.FormatMoney(Contract.AdvanceAmount) — @PesoWords.Format(Contract.AdvanceAmount)</div>
+                        <div class="stepper">
+                            <button type="button" class="stepper-btn" aria-label="Fewer advance months" @onclick='() => Nudge(nameof(LeaseContract.AdvanceMonths), -1)'>−</button>
+                            <LiveInputNumber class="form-control" @bind-Value="Contract.AdvanceMonths" />
+                            <button type="button" class="stepper-btn" aria-label="More advance months" @onclick='() => Nudge(nameof(LeaseContract.AdvanceMonths), 1)'>+</button>
+                        </div>
+                        <div class="money-words">
+                            <strong>@PesoWords.FormatMoney(Contract.AdvanceAmount)</strong>
+                            <span>@PesoWords.Format(Contract.AdvanceAmount)</span>
+                        </div>
                         <ValidationMessage For="() => Contract.AdvanceMonths" />
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-12">
                         <label class="form-label">Security deposit (months)</label>
-                        <LiveInputNumber class="form-control" @bind-Value="Contract.SecurityDepositMonths" />
-                        <div class="form-text">@PesoWords.FormatMoney(Contract.SecurityDepositAmount) — @PesoWords.Format(Contract.SecurityDepositAmount)</div>
+                        <div class="stepper">
+                            <button type="button" class="stepper-btn" aria-label="Fewer deposit months" @onclick='() => Nudge(nameof(LeaseContract.SecurityDepositMonths), -1)'>−</button>
+                            <LiveInputNumber class="form-control" @bind-Value="Contract.SecurityDepositMonths" />
+                            <button type="button" class="stepper-btn" aria-label="More deposit months" @onclick='() => Nudge(nameof(LeaseContract.SecurityDepositMonths), 1)'>+</button>
+                        </div>
+                        <div class="money-words">
+                            <strong>@PesoWords.FormatMoney(Contract.SecurityDepositAmount)</strong>
+                            <span>@PesoWords.Format(Contract.SecurityDepositAmount)</span>
+                        </div>
                         <ValidationMessage For="() => Contract.SecurityDepositMonths" />
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="card mb-3">
+        <section class="card mb-3 form-section @(_openSection == "receipt" ? "is-open" : null)">
+            <button type="button" class="form-section-toggle" aria-expanded="@Flag(_openSection == "receipt")" @onclick='() => OpenSection("receipt")'>
+                <span class="section-copy">
+                    <span class="section-title">Payment receipt</span>
+                    <span class="section-summary">@ReceiptSummary</span>
+                </span>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
             <div class="card-body">
                 <h2 class="h5">Payment receipt</h2>
                 <div class="row g-3">
                     <div class="col-md-4">
                         <label class="form-label">Amount received</label>
                         <LiveInputNumber class="form-control" @bind-Value="Contract.ReceiptAmount" />
-                        <div class="form-text">@PesoWords.Format(Contract.ReceiptAmount). Starts as advance plus deposit.</div>
+                        <div class="money-words">
+                            <span>@PesoWords.Format(Contract.ReceiptAmount)</span>
+                            <span class="money-note">Starts as advance plus deposit.</span>
+                        </div>
                         <ValidationMessage For="() => Contract.ReceiptAmount" />
                     </div>
                     <div class="col-md-4">
@@ -299,14 +376,21 @@ else if (Contract is not null)
                         <InputDate class="form-control" @bind-Value="Contract.ReceiptDate" />
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">Payer</label>
+                        <label class="form-label">Payer <span class="text-muted">(optional)</span></label>
                         <LiveInputText class="form-control" @bind-Value="Contract.ReceiptPayer" placeholder="Defaults to the lessee" />
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="card mb-3">
+        <section class="card mb-3 form-section @(_openSection == "witnesses" ? "is-open" : null)">
+            <button type="button" class="form-section-toggle" aria-expanded="@Flag(_openSection == "witnesses")" @onclick='() => OpenSection("witnesses")'>
+                <span class="section-copy">
+                    <span class="section-title">Witnesses</span>
+                    <span class="section-summary">@WitnessSummary</span>
+                </span>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
             <div class="card-body">
                 <h2 class="h5">Witnesses</h2>
                 <div class="row g-3">
@@ -326,6 +410,122 @@ else if (Contract is not null)
 
     </EditForm>
         </div>
+        </div>
+
+        <div class="editor-dock">
+            @if (!string.IsNullOrWhiteSpace(_error))
+            {
+                <p class="dock-status is-error">@_error</p>
+            }
+            else if (!string.IsNullOrWhiteSpace(_saved))
+            {
+                <p class="dock-status">@_saved</p>
+            }
+            <a class="btn btn-outline-secondary" href="/contracts">Back</a>
+            <div class="dock-download">
+                <button type="button" class="btn btn-outline-secondary" aria-expanded="@Flag(_downloadOpen)" @onclick="ToggleDownload">Download</button>
+                @if (_downloadOpen)
+                {
+                    <div class="dock-menu">
+                        <button type="button" @onclick="PrintFromDockAsync">Print</button>
+                        <button type="button" @onclick="() => ExportFromDockAsync(false)">Word</button>
+                        <button type="button" @onclick="() => ExportFromDockAsync(true)">PDF</button>
+                    </div>
+                }
+            </div>
+            <button type="submit" form="contract-form" class="btn btn-primary dock-save" disabled="@(_busyMessage is not null)">Save</button>
+        </div>
+
+        @if (_downloadOpen)
+        {
+            <button type="button" class="dock-backdrop" aria-label="Close download menu" @onclick="CloseDownload"></button>
+        }
+
+        @if (_formatOpen)
+        {
+            <button type="button" class="format-backdrop" aria-label="Close format" @onclick="CloseFormat"></button>
+            <div class="format-sheet" role="dialog" aria-modal="true" aria-labelledby="format-title">
+                <div class="format-sheet-head">
+                    <h2 id="format-title">Format</h2>
+                    <button type="button" class="btn btn-primary" @onclick="CloseFormat">Done</button>
+                </div>
+                <p class="format-label">Style</p>
+                <div class="format-grid">
+                    <select data-command="formatBlock" aria-label="Style">
+                        <option value="" disabled selected>Style</option>
+                        <option value="p">Normal</option>
+                        <option value="h1">Heading 1</option>
+                        <option value="h2">Heading 2</option>
+                        <option value="h3">Heading 3</option>
+                    </select>
+                    <select data-command="fontName" aria-label="Font">
+                        <option value="" disabled selected>Font</option>
+                        <option>Times New Roman</option>
+                        <option>Georgia</option>
+                        <option>Garamond</option>
+                        <option>Cambria</option>
+                        <option>Calibri</option>
+                        <option>Arial</option>
+                        <option>Tahoma</option>
+                        <option>Courier New</option>
+                    </select>
+                    <select data-command="fontSize" aria-label="Font size">
+                        <option value="" disabled selected>Size</option>
+                        <option value="10pt">10</option>
+                        <option value="11pt">11</option>
+                        <option value="12pt">12</option>
+                        <option value="14pt">14</option>
+                        <option value="16pt">16</option>
+                        <option value="18pt">18</option>
+                        <option value="20pt">20</option>
+                        <option value="24pt">24</option>
+                        <option value="28pt">28</option>
+                        <option value="32pt">32</option>
+                    </select>
+                </div>
+                <p class="format-label">Text</p>
+                <div class="format-grid">
+                    <button type="button" class="tool-btn" data-command="bold" aria-label="Bold"><i class="bi bi-type-bold"></i> Bold</button>
+                    <button type="button" class="tool-btn" data-command="italic" aria-label="Italic"><i class="bi bi-type-italic"></i> Italic</button>
+                    <button type="button" class="tool-btn" data-command="underline" aria-label="Underline"><i class="bi bi-type-underline"></i> Underline</button>
+                    <label class="format-color">Color <input type="color" data-command="foreColor" value="#1a2744" aria-label="Font color" /></label>
+                    <button type="button" class="tool-btn" data-command="removeFormat" aria-label="Clear formatting"><i class="bi bi-eraser"></i> Clear</button>
+                </div>
+                <p class="format-label">Alignment</p>
+                <div class="format-grid">
+                    <button type="button" class="tool-btn" data-command="justifyLeft" aria-label="Align left"><i class="bi bi-text-left"></i> Left</button>
+                    <button type="button" class="tool-btn" data-command="justifyCenter" aria-label="Align center"><i class="bi bi-text-center"></i> Center</button>
+                    <button type="button" class="tool-btn" data-command="justifyRight" aria-label="Align right"><i class="bi bi-text-right"></i> Right</button>
+                    <button type="button" class="tool-btn" data-command="justifyFull" aria-label="Justify"><i class="bi bi-justify"></i> Justify</button>
+                    <button type="button" class="tool-btn" data-command="insertUnorderedList" aria-label="Bullets"><i class="bi bi-list-ul"></i> Bullets</button>
+                    <button type="button" class="tool-btn" data-command="insertOrderedList" aria-label="Numbering"><i class="bi bi-list-ol"></i> Numbers</button>
+                </div>
+                <p class="format-label">Page</p>
+                <div class="format-grid">
+                    <select data-command="lineHeight" aria-label="Line spacing">
+                        <option value="" disabled selected>Spacing</option>
+                        <option value="1">1.0</option>
+                        <option value="1.15">1.15</option>
+                        <option value="1.5">1.5</option>
+                        <option value="2">2.0</option>
+                    </select>
+                    <select data-command="paper" aria-label="Paper size">
+                        <option value="" disabled selected>Paper</option>
+                        <option value="letter">Letter</option>
+                        <option value="a4">A4</option>
+                    </select>
+                    <select data-command="margins" aria-label="Page margins">
+                        <option value="" disabled selected>Margins</option>
+                        <option value="narrow">Narrow</option>
+                        <option value="normal">Normal</option>
+                        <option value="wide">Wide</option>
+                    </select>
+                    <button type="button" class="tool-btn" data-command="pageBreak" aria-label="Page break"><i class="bi bi-file-break"></i> Page break</button>
+                </div>
+                <button type="button" class="btn btn-outline-secondary format-rebuild" @onclick="RebuildPageAsync">Rebuild from fields</button>
+                <p class="format-note">Rebuild replaces the whole lease with the Horizon wording from these fields. Anything you added on the page is removed. You will be asked to confirm.</p>
+            </div>
+        }
     </div>
 }
 
@@ -347,6 +547,12 @@ else if (Contract is not null)
     private string? _saved;
     private string? _busyMessage;
     private int _revision;
+    private string _pane = "details";
+    private string _openSection = "parties";
+    private string _zoomMode = "readable";
+    private bool _formatOpen;
+    private bool _downloadOpen;
+    private bool _refitPending;
 
     private bool ChoosingTemplate => Id is null && !_composing;
 
@@ -360,6 +566,130 @@ else if (Contract is not null)
             : Contract.IsCustomDocument
                 ? "Click the page and type. Enter starts a new paragraph, and the toolbar changes fonts, lists, and layout."
                 : "Horizon lease is only the starting format. Click the page to add or rewrite any clause. Enter starts a new paragraph.";
+
+    private string PartiesSummary =>
+        Contract is null || string.IsNullOrWhiteSpace(Contract.LesseeName)
+            ? "Names and addresses"
+            : Contract.LesseeName;
+
+    private string PropertySummary
+    {
+        get
+        {
+            if (Contract is null)
+                return "Property and unit";
+            var parts = new[] { Contract.PropertyName, Contract.UnitType }
+                .Where(part => !string.IsNullOrWhiteSpace(part))
+                .ToArray();
+            return parts.Length == 0 ? "Property and unit" : string.Join(" · ", parts);
+        }
+    }
+
+    private string TermSummary =>
+        Contract is null || Contract.MonthlyRent <= 0
+            ? "Dates and rent"
+            : $"{PesoWords.FormatMoney(Contract.MonthlyRent)} a month";
+
+    private string ReceiptSummary =>
+        Contract is null || Contract.ReceiptAmount <= 0
+            ? "Payment received"
+            : PesoWords.FormatMoney(Contract.ReceiptAmount);
+
+    private string WitnessSummary
+    {
+        get
+        {
+            if (Contract is null)
+                return "Two names";
+            var names = new[] { Contract.WitnessOneName, Contract.WitnessTwoName }
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .ToArray();
+            return names.Length == 0 ? "Two names" : string.Join(" · ", names);
+        }
+    }
+
+    private static string Flag(bool value) => value ? "true" : "false";
+
+    private void ShowDetails()
+    {
+        _pane = "details";
+        _formatOpen = false;
+        _downloadOpen = false;
+    }
+
+    private void ShowLeasePage()
+    {
+        _pane = "page";
+        _downloadOpen = false;
+        _refitPending = true;
+    }
+
+    private void OpenSection(string section) => _openSection = section;
+
+    private void ToggleFormat() => _formatOpen = !_formatOpen;
+
+    private void CloseFormat() => _formatOpen = false;
+
+    private void ToggleDownload() => _downloadOpen = !_downloadOpen;
+
+    private void CloseDownload() => _downloadOpen = false;
+
+    private async Task ZoomAsync(string action)
+    {
+        _zoomMode = action is "smaller" or "larger" ? "custom" : action;
+        if (_pages is not null)
+            await _pages.SetZoomAsync(action);
+    }
+
+    private async Task PrintFromDockAsync()
+    {
+        _downloadOpen = false;
+        await PrintAsync();
+    }
+
+    private async Task ExportFromDockAsync(bool pdf)
+    {
+        _downloadOpen = false;
+        await ExportAsync(pdf);
+    }
+
+    private void Nudge(string field, int delta)
+    {
+        if (Contract is null)
+            return;
+
+        switch (field)
+        {
+            case nameof(LeaseContract.MaxOccupants):
+                Contract.MaxOccupants = Math.Clamp(Contract.MaxOccupants + delta, 1, 20);
+                break;
+            case nameof(LeaseContract.TermYears):
+                Contract.TermYears = Math.Clamp(Contract.TermYears + delta, 1, 30);
+                break;
+            case nameof(LeaseContract.PostDatedCheckCount):
+                Contract.PostDatedCheckCount = Math.Clamp(Contract.PostDatedCheckCount + delta, 0, 120);
+                break;
+            case nameof(LeaseContract.AdvanceMonths):
+                Contract.AdvanceMonths = Math.Clamp(Contract.AdvanceMonths + delta, 0, 24);
+                break;
+            case nameof(LeaseContract.SecurityDepositMonths):
+                Contract.SecurityDepositMonths = Math.Clamp(Contract.SecurityDepositMonths + delta, 0, 24);
+                break;
+            default:
+                return;
+        }
+
+        _editContext.NotifyFieldChanged(new FieldIdentifier(Contract, field));
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_refitPending || _pages is null)
+            return;
+
+        _refitPending = false;
+        await _pages.RefitAsync();
+    }
 
     protected override async Task OnParametersSetAsync()
     {
@@ -513,6 +843,7 @@ else if (Contract is not null)
             catch (InvalidOperationException exception)
             {
                 _error = exception.Message;
+                _pane = "details";
                 return;
             }
 
@@ -552,6 +883,7 @@ else if (Contract is not null)
                 catch (InvalidOperationException exception)
                 {
                     _error = exception.Message;
+                    _pane = "details";
                     return;
                 }
 
@@ -612,6 +944,7 @@ else if (Contract is not null)
             catch (InvalidOperationException exception)
             {
                 _error = exception.Message;
+                _pane = "details";
                 return;
             }
 
@@ -649,6 +982,7 @@ else if (Contract is not null)
         {
             _error = "The page is too large to save. Shorten it and try again.";
             _saved = null;
+            _pane = "details";
             return false;
         }
 

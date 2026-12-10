@@ -1,4 +1,4 @@
-﻿@page "/"
+﻿@page "/contracts"
 @inject LeaseContractService Contracts
 @inject NavigationManager Navigation
 
@@ -44,7 +44,41 @@
     }
     else
     {
-        <div class="table-responsive">
+        <div class="contract-cards">
+            @foreach (var contract in _contracts)
+            {
+                <article class="contract-card">
+                    <a class="contract-card-main" href="@($"/contracts/{contract.Id}")">
+                        <h2>@(string.IsNullOrWhiteSpace(contract.LesseeName) ? "Untitled" : contract.LesseeName)</h2>
+                        <p class="contract-card-property">
+                            @contract.PropertyName
+                            @if (!string.IsNullOrWhiteSpace(contract.Unit))
+                            {
+                                <span> · @contract.Unit</span>
+                            }
+                        </p>
+                        <p class="contract-card-rent">@PesoWords.FormatMoney(contract.MonthlyRent) <span>a month</span></p>
+                        <p class="contract-card-meta">Starts @contract.StartDate.ToString("dd MMM yyyy") · @contract.LessorName</p>
+                    </a>
+                    <div class="contract-card-actions">
+                        <a class="btn btn-outline-primary" href="@($"/contracts/{contract.Id}/preview")">Preview</a>
+                        @if (LeaseDocumentService.MissingFields(contract).Count == 0)
+                        {
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    aria-busy="@(_printingId == contract.Id)"
+                                    disabled="@(_printingId == contract.Id)"
+                                    @onclick="() => PrintFromListAsync(contract)">
+                                Print
+                            </button>
+                        }
+                        <button type="button" class="btn btn-outline-secondary" @onclick="() => CopyAsync(contract.Id)">Copy</button>
+                        <button type="button" class="btn btn-outline-danger contract-card-delete" @onclick="() => AskDelete(contract)">Delete</button>
+                    </div>
+                </article>
+            }
+        </div>
+        <div class="table-responsive contract-table-wrap">
             <table class="table table-hover align-middle mb-0 contract-table">
                 <thead>
                     <tr>

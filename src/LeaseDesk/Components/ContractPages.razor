@@ -55,6 +55,12 @@
     public Task PrintAsync() =>
         JavaScript.InvokeVoidAsync("leaseDeskPreview.print", _hostId).AsTask();
 
+    public Task RefitAsync() =>
+        JavaScript.InvokeVoidAsync("leaseDeskPreview.refit", _hostId).AsTask();
+
+    public Task SetZoomAsync(string action) =>
+        JavaScript.InvokeVoidAsync("leaseDeskPreview.setZoom", _hostId, action).AsTask();
+
     public Task SyncFieldsAsync(IReadOnlyList<object> updates) =>
         JavaScript.InvokeVoidAsync("leaseDeskPreview.syncFields", _hostId, updates).AsTask();
 

@@ -1,0 +1,43 @@
+.welcome {
+    min-height: calc(100svh - var(--app-header-height) - 96px);
+    display: grid;
+    place-items: center;
+    padding: 48px 16px;
+    text-align: center;
+}
+
+.welcome-content {
+    max-width: 480px;
+}
+
+.welcome-logo {
+    width: 112px;
+    height: 112px;
+    object-fit: cover;
+    border-radius: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, .12);
+}
+
+.welcome h1 {
+    color: var(--app-heading);
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    font-weight: 750;
+    letter-spacing: -.04em;
+    margin-bottom: 16px;
+}
+
+.welcome p {
+    color: var(--app-text-muted);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    margin-bottom: 32px;
+}
+
+.welcome .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 28px;
+    border-radius: 10px;
+}

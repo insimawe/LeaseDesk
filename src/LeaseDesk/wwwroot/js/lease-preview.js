@@ -144,6 +144,33 @@ window.leaseDeskPreview = {
 
         preparePrint(host);
         window.print();
+    },
+
+    refit: function (hostId) {
+        const host = document.getElementById(hostId);
+        if (!host) return;
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () { fitPages(host); });
+        });
+    },
+
+    setZoom: function (hostId, action) {
+        const host = document.getElementById(hostId);
+        if (!host) return;
+        const page = host.querySelector("section.docx");
+        const current = page ? (parseFloat(page.style.zoom) || 1) : 1;
+        if (action === "fit") {
+            host.dataset.zoomMode = "fit";
+        } else if (action === "readable") {
+            host.dataset.zoomMode = "readable";
+        } else if (action === "larger") {
+            host.dataset.zoomMode = "custom";
+            host.dataset.zoom = String(Math.min(Math.round((current + 0.15) * 100) / 100, 1.75));
+        } else if (action === "smaller") {
+            host.dataset.zoomMode = "custom";
+            host.dataset.zoom = String(Math.max(Math.round((current - 0.15) * 100) / 100, 0.55));
+        }
+        fitPages(host);
     }
 };
 
@@ -159,6 +186,7 @@ function preparePrint(host) {
     printSnapshot = pages.map(function (page) {
         return { page: page, zoom: page.style.zoom };
     });
+    document.body.classList.add("is-printing");
     pages.forEach(function (page) { page.style.zoom = "1"; });
 
     const sample = pages[0];
@@ -171,7 +199,6 @@ function preparePrint(host) {
         document.head.appendChild(style);
     }
     style.textContent = "@media print { @page { size: " + width + "px " + height + "px; margin: 0; } }";
-    document.body.classList.add("is-printing");
 }
 
 function restorePrint() {
@@ -294,7 +321,7 @@ function fileName(response) {
 }
 
 document.addEventListener("mousedown", function (event) {
-    const tools = event.target.closest && event.target.closest(".page-tools");
+    const tools = event.target.closest && event.target.closest(".page-tools, .format-sheet");
     if (!tools) return;
     saveSelection();
     if (event.target.closest("button[data-command]"))
@@ -302,14 +329,14 @@ document.addEventListener("mousedown", function (event) {
 }, true);
 
 document.addEventListener("click", function (event) {
-    const button = event.target.closest && event.target.closest(".page-tools button[data-command]");
+    const button = event.target.closest && event.target.closest(".page-tools button[data-command], .format-sheet button[data-command]");
     if (!button) return;
     event.preventDefault();
     apply(button.dataset.command, button.dataset.value || null);
 });
 
 document.addEventListener("change", function (event) {
-    const control = event.target.closest && event.target.closest(".page-tools [data-command]");
+    const control = event.target.closest && event.target.closest(".page-tools [data-command], .format-sheet [data-command]");
     if (!control || control.tagName === "BUTTON") return;
     apply(control.dataset.command, control.value);
 });
@@ -421,13 +448,24 @@ function selectedBlock() {
 }
 
 function fitPages(host) {
+    if (!host || host.clientWidth < 40) return;
     const pages = host.querySelectorAll("section.docx");
+    if (!pages.length) return;
+
     const available = host.clientWidth - 32;
+    const narrow = window.matchMedia("(max-width: 1199.98px)").matches;
+    const mode = narrow ? (host.dataset.zoomMode || "readable") : "fit";
     pages.forEach(function (page) {
         page.style.zoom = "";
         const width = page.getBoundingClientRect().width;
-        if (available > 80 && width > available)
-            page.style.zoom = String(Math.max(available / width, 0.42));
+        let zoom = 1;
+        if (mode === "fit") {
+            if (available > 80 && width > available)
+                zoom = Math.max(available / width, 0.42);
+        } else if (mode === "custom") {
+            zoom = parseFloat(host.dataset.zoom) || 1;
+        }
+        page.style.zoom = zoom === 1 ? "" : String(Math.round(zoom * 1000) / 1000);
     });
 }
 

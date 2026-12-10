@@ -434,11 +434,27 @@ a:hover {
 
 .studio {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+    grid-template-columns: minmax(0, 1.2fr) minmax(380px, 440px);
     gap: 16px;
-    height: calc(100vh - var(--app-header-height) - 196px);
+    height: calc(100vh - var(--app-header-height) - 128px);
     min-height: 520px;
     min-width: 0;
+}
+
+.studio-document {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    min-height: 0;
+}
+
+.studio-document .page-tools {
+    margin-bottom: 0;
+}
+
+.studio-document .studio-pages {
+    flex: 1 1 auto;
 }
 
 .studio-pages {
@@ -580,31 +596,74 @@ a:hover {
     font-size: 28px;
 }
 
-@media (min-width: 992px) and (max-width: 1199.98px) {
-    .studio {
-        grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
-        height: calc(100vh - var(--app-header-height) - 220px);
-    }
-}
-
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
     .app-content {
         padding-right: max(14px, env(safe-area-inset-right));
         padding-left: max(14px, env(safe-area-inset-left));
+        font-size: 18px;
     }
 
     .studio {
-        grid-template-columns: 1fr;
+        display: block;
         height: auto;
         min-height: 0;
     }
 
-    .studio-pages {
-        height: min(68vh, 720px);
+    .studio[data-pane="details"] .studio-document,
+    .studio[data-pane="page"] .studio-form,
+    .page-actions-desktop,
+    .studio-toolbar,
+    .header-long,
+    .tool-desktop {
+        display: none !important;
+    }
+
+    .header-short {
+        display: block;
+        font-size: 17px;
+    }
+
+    .studio[data-pane="page"] .studio-pages {
+        height: calc(100dvh - 340px);
+        min-height: 240px;
     }
 
     .studio-form {
         overflow: visible;
+    }
+
+    .form-label {
+        font-size: 17px;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 48px;
+        font-size: 18px;
+    }
+
+    .page-header .btn,
+    .modal .btn,
+    .start-card {
+        min-height: 48px;
+        font-size: 17px;
+    }
+
+    .start-card {
+        padding: 24px;
+    }
+
+    .start-card h2 {
+        font-size: 22px;
+    }
+
+    .start-card p {
+        font-size: 17px;
+    }
+
+    .page-tools .tool-btn {
+        width: 48px;
+        height: 48px;
     }
 }
 
@@ -705,6 +764,461 @@ a:hover {
     }
 }
 
+.header-short,
+.page-zoom,
+.studio-switch,
+.editor-dock,
+.format-sheet,
+.format-backdrop,
+.dock-backdrop,
+.contract-cards,
+.format-toggle,
+.form-section-toggle {
+    display: none;
+}
+
+.stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.stepper .form-control {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+}
+
+.stepper-btn {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--app-border);
+    border-radius: 10px;
+    background: var(--app-surface);
+    color: var(--app-text);
+    font-size: 24px;
+    line-height: 1;
+}
+
+.stepper input[type="number"] {
+    appearance: textfield;
+}
+
+.stepper input[type="number"]::-webkit-outer-spin-button,
+.stepper input[type="number"]::-webkit-inner-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+.money-words {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 8px;
+    color: var(--app-text);
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.money-words strong {
+    font-size: 18px;
+}
+
+.money-note {
+    color: var(--app-text);
+}
+
+.contract-card {
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 14px;
+}
+
+.contract-card-main {
+    display: block;
+    padding: 16px 16px 4px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.contract-card-main h2 {
+    margin: 0 0 4px;
+    color: var(--app-heading);
+    font-size: 22px;
+}
+
+.contract-card-property,
+.contract-card-meta {
+    margin: 0;
+    color: var(--app-text);
+    font-size: 16px;
+}
+
+.contract-card-rent {
+    margin: 8px 0 0;
+    color: var(--app-heading);
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.contract-card-rent span {
+    color: var(--app-text);
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.contract-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+}
+
+.contract-card-delete {
+    margin-left: auto;
+}
+
+@media (max-width: 1199.98px) {
+    .editor-screen {
+        padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+
+    .studio-switch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        margin-bottom: 12px;
+        padding: 4px;
+        background: var(--app-surface);
+        border: 1px solid var(--app-border);
+        border-radius: 14px;
+    }
+
+    .studio-switch button {
+        min-height: 48px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--app-text);
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .studio-switch button.is-active {
+        background: var(--app-primary);
+        color: var(--app-on-primary);
+    }
+
+    .format-toggle {
+        display: inline-flex;
+        align-items: center;
+        height: 48px;
+        padding: 0 16px;
+        border: 1px solid var(--app-border);
+        border-radius: 8px;
+        background: var(--app-bg);
+        color: var(--app-text);
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .page-zoom {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+    }
+
+    .page-zoom button {
+        min-height: 48px;
+        border: 1px solid var(--app-border);
+        border-radius: 10px;
+        background: var(--app-surface);
+        color: var(--app-text);
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .page-zoom button[aria-pressed="true"] {
+        border-color: var(--app-primary);
+        background: var(--app-nav-active);
+    }
+
+    .zoom-note {
+        grid-column: 1 / -1;
+        margin: 0;
+        color: var(--app-text);
+        font-size: 16px;
+    }
+
+    .form-section-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        min-height: 72px;
+        padding: 14px 16px;
+        border: 0;
+        background: transparent;
+        color: var(--app-heading);
+        text-align: left;
+    }
+
+    .section-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .section-summary {
+        color: var(--app-text);
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .form-section .bi-chevron-down {
+        font-size: 20px;
+    }
+
+    .form-section.is-open .bi-chevron-down {
+        transform: rotate(180deg);
+    }
+
+    .form-section.is-open {
+        border-color: var(--app-primary);
+    }
+
+    .form-section .card-body > h2,
+    .form-section:not(.is-open) .card-body {
+        display: none;
+    }
+
+    .form-section.is-open .card-body {
+        padding-top: 0;
+    }
+
+    .stepper-btn {
+        flex-basis: 48px;
+        width: 48px;
+        height: 48px;
+    }
+
+    .money-words,
+    .money-words strong {
+        font-size: 18px;
+    }
+
+    .editor-dock {
+        position: fixed;
+        z-index: 30;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        background: var(--app-surface);
+        border-top: 1px solid var(--app-border);
+    }
+
+    .editor-dock .btn {
+        min-height: 48px;
+        font-size: 17px;
+    }
+
+    .dock-save {
+        flex: 1 1 120px;
+    }
+
+    .dock-status {
+        flex: 1 0 100%;
+        margin: 0;
+        font-size: 16px;
+    }
+
+    .dock-status.is-error {
+        color: #9f1d1d;
+    }
+
+    .dock-download {
+        position: relative;
+    }
+
+    .dock-menu {
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 180px;
+        padding: 8px;
+        background: var(--app-surface);
+        border: 1px solid var(--app-border);
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+    }
+
+    .dock-menu button {
+        min-height: 48px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--app-text);
+        font-size: 17px;
+        text-align: left;
+    }
+
+    .dock-backdrop,
+    .format-backdrop {
+        position: fixed;
+        z-index: 29;
+        inset: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .format-backdrop {
+        z-index: 40;
+        background: rgba(18, 22, 27, .45);
+    }
+
+    .format-sheet {
+        position: fixed;
+        z-index: 41;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: block;
+        max-height: min(78vh, 640px);
+        overflow: auto;
+        padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+        background: var(--app-surface);
+        border-radius: 18px 18px 0 0;
+        box-shadow: 0 -8px 32px rgba(0, 0, 0, .2);
+    }
+
+    .format-sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .format-sheet h2 {
+        margin: 0;
+        font-size: 22px;
+    }
+
+    .format-sheet-head .btn {
+        min-height: 48px;
+        padding: 0 18px;
+        font-size: 17px;
+    }
+
+    .format-label {
+        margin: 12px 0 8px;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .format-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .format-sheet select,
+    .format-sheet .tool-btn,
+    .format-color {
+        min-height: 48px;
+        font-size: 17px;
+    }
+
+    .format-sheet select {
+        flex: 1 1 calc(50% - 8px);
+        height: 48px;
+    }
+
+    .format-sheet .tool-btn {
+        display: inline-flex;
+        flex: 1 1 calc(50% - 8px);
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        width: auto;
+        padding: 0 12px;
+        border: 1px solid var(--app-border);
+        border-radius: 10px;
+        background: var(--app-bg);
+        color: var(--app-text);
+    }
+
+    .format-color {
+        display: inline-flex;
+        flex: 1 1 calc(50% - 8px);
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 12px;
+        border: 1px solid var(--app-border);
+        border-radius: 10px;
+        background: var(--app-bg);
+    }
+
+    .format-color input {
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .format-rebuild {
+        width: 100%;
+        min-height: 48px;
+        margin-top: 12px;
+        font-size: 17px;
+    }
+
+    .format-note {
+        margin: 8px 0 0;
+        color: var(--app-text);
+        font-size: 16px;
+        line-height: 1.45;
+    }
+
+    .contract-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 0 12px 12px;
+    }
+
+    .contract-table-wrap {
+        display: none;
+    }
+
+    .contract-card-actions .btn {
+        min-height: 48px;
+        font-size: 16px;
+    }
+}
+
+[data-bs-theme="dark"] .dock-status.is-error {
+    color: #ffb4ab;
+}
+
 h1:focus {
     outline: none;
 }
@@ -772,6 +1286,13 @@ h1:focus {
     body.is-printing .page-header,
     body.is-printing .page-tools,
     body.is-printing .studio-form,
+    body.is-printing .studio-switch,
+    body.is-printing .editor-dock,
+    body.is-printing .page-zoom,
+    body.is-printing .format-sheet,
+    body.is-printing .format-backdrop,
+    body.is-printing .dock-backdrop,
+    body.is-printing .header-short,
     body.is-printing #blazor-error-ui,
     body.is-printing #components-reconnect-modal {
         display: none !important;
@@ -781,6 +1302,7 @@ h1:focus {
     body.is-printing .app-content,
     body.is-printing .container-fluid,
     body.is-printing .studio,
+    body.is-printing .studio[data-pane] .studio-document,
     body.is-printing .studio-pages {
         display: block !important;
         width: auto !important;
